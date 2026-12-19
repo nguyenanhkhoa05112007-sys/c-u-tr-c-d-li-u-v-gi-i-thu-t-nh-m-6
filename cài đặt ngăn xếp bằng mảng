@@ -1,0 +1,114 @@
+#include <iostream>
+using namespace std;
+const int MAX = 100;
+struct NganXep
+{
+    int duLieu[MAX];
+    int dinh;
+};
+void khoiTao(NganXep &s)
+{
+    s.dinh = -1;
+}
+bool rong(NganXep s)
+{
+    return s.dinh == -1;
+}
+bool day(NganXep s)
+{
+    return s.dinh == MAX - 1;
+}
+void push(NganXep &s, int x)
+{
+    if (!day(s))
+        s.duLieu[++s.dinh] = x;
+}
+int pop(NganXep &s)
+{
+    if (rong(s))
+        return -1;
+    return s.duLieu[s.dinh--];
+}
+int top(NganXep s)
+{
+    if (rong(s))
+        return -1;
+    return s.duLieu[s.dinh];
+}
+int size(NganXep s)
+{
+    return s.dinh 	+ 1;
+}
+void hienThiStack(NganXep s)
+{
+    cout << "\n=====================================\n";
+    cout << "          TRANG THAI STACK\n";
+    cout << "=====================================\n";
+    if (rong(s))
+    {
+        cout << "\n[ STACK RONG ]\n";
+        return;
+    }
+    cout << "\nDINH\n";
+    cout << " |\n";
+    cout << " V\n";
+    for (int i = s.dinh; i >= 0; i--)
+    {
+        cout << "[" << s.duLieu[i] << "]\n";
+    }
+}
+void hienThiMenu()
+{
+    cout << "\n=====================================\n";
+    cout << "1. Push\n";
+    cout << "2. Pop\n";
+    cout << "3. Top\n";
+    cout << "4. Size\n";
+    cout << "0. Thoat\n";
+    cout << "=====================================\n";
+}
+int main()
+{
+    NganXep s;
+    khoiTao(s);
+    int chon, x;
+    do
+    {
+        hienThiStack(s);
+        hienThiMenu();
+        cout << "Nhap lua chon: ";
+        cin >> chon;
+        switch (chon)
+        {
+        case 1:
+            cout << "Nhap gia tri: ";
+            cin >> x;
+            push(s, x);
+            cout << "Them thanh cong!\n";
+            break;
+        case 2:
+            if (rong(s))
+                cout << "Stack rong!\n";
+            else
+                cout << "Da lay ra: " << pop(s) << endl;
+            break;
+        case 3:
+            if (rong(s))
+                cout << "Stack rong!\n";
+            else
+                cout << "Phan tu dinh: " << top(s) << endl;
+            break;
+        case 4:
+            cout << "So phan tu: " << size(s) << endl;
+            break;
+        case 0:
+            cout << "\nKet thuc chuong trinh!\n";
+            break;
+        default:
+            cout << "Lua chon khong hop le!\n";
+        }
+    } while (chon != 0);
+    return 0;
+}
+
+
