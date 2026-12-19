@@ -1,0 +1,31 @@
+#include <iostream>
+using namespace std;
+
+long long nho[61][61]; // Mac dinh bang 0 (chua tinh)
+long long soLanGoi = 0;
+
+long long C(int n, int k) {
+    soLanGoi++;
+    if (k == 0 || k == n) return 1;
+    if (nho[n][k] != 0) return nho[n][k]; // Da tinh roi thi tra ve luon
+
+    nho[n][k] = C(n - 1, k - 1) + C(n - 1, k);
+    return nho[n][k];
+}
+
+int main() {
+    int n, k;
+    cin >> n >> k;
+
+    if (n < 0 || n > 60 || k < 0 || k > n) {
+        cout << "Du lieu khong hop le (0 <= k <= n <= 60)\n";
+        return 0;
+    }
+
+    long long kq = C(n, k);
+    cout << "C(" << n << "," << k << ") = " << kq << "\n";
+    cout << "So lan goi ham (co nho): " << soLanGoi << "\n";
+    cout << "So lan goi ham (khong nho): " << (2 * kq - 1) << "\n";
+    return 0;
+}
+
