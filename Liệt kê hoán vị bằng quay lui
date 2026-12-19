@@ -1,0 +1,50 @@
+#include <iostream>
+using namespace std;
+
+int n;
+int hoanVi[10];
+bool daDung[10];
+long long dem = 0;
+
+void inHoanVi() {
+    dem++;
+    cout << dem << ": ";
+    for (int i = 1; i <= n; i++) {
+        cout << hoanVi[i];
+        if (i < n) cout << " ";
+    }
+    cout << "\n";
+}
+
+void Try(int i) {
+    // Da chon du n vi tri -> in ket qua
+    if (i > n) {
+        inHoanVi();
+        return;
+    }
+
+    // Thu lan luot cac gia tri tu 1 den n cho vi tri i
+    for (int v = 1; v <= n; v++) {
+        if (!daDung[v]) {
+            hoanVi[i] = v;      // Chon so v
+            daDung[v] = true;   // Danh dau da dung
+
+            Try(i + 1);         // Di chon vi tri tiep theo
+
+            daDung[v] = false;  // Quay lui: bo danh dau de thu so khac
+        }
+    }
+}
+
+int main() {
+    cin >> n;
+
+    if (n < 1 || n > 8) {
+        cout << "Du lieu khong hop le (1 <= n <= 8)\n";
+        return 0;
+    }
+
+    Try(1);
+    cout << "Tong so hoan vi: " << dem << "\n";
+    return 0;
+}
