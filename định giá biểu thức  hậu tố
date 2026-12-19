@@ -1,0 +1,271 @@
+
+#include <iostream>
+#include <iomanip>
+#include <string>
+#include <sstream>
+#include <cstdlib>
+#include <climits>
+#include <cerrno>
+
+using namespace std;
+
+int Stack[100];
+int top = -1;
+int buoc = 0;
+
+// Chuyen so nguyen thanh chuoi
+string chuyenSo(int n) {
+    stringstream ss;
+    ss << n;
+    return ss.str();
+}
+
+// Kiem tra va chuyen token thanh so nguyen
+bool laSoNguyen(string s, int &x) {
+    if (s.empty()) return false;
+
+    char *end;
+    errno = 0;
+
+    long value = strtol(s.c_str(), &end, 10);
+
+    if (errno == ERANGE || *end != '\0')
+        return false;
+
+    if (value < INT_MIN || value > INT_MAX)
+        return false;
+
+    x = (int)value;
+    return true;
+}
+
+// Kiem tra toan tu
+bool laToanTu(string s) {
+    return s == "+" || s == "-" ||
+           s == "*" || s == "/" ||
+           s == "%";
+}
+
+// Hien thi Stack
+string hienThiStack() {
+    string s = "";
+
+    if (top == -1)
+        return "Rong";
+
+    s = "[";
+
+    for (int i = 0; i <= top; i++) {
+        s += chuyenSo(Stack[i]);
+
+        if (i < top)
+            s += ", ";
+    }
+
+    s += "]";
+    return s;
+}
+
+// Dua phan tu vao Stack
+bool Push(int x) {
+    if (top >= 99)
+        return false;
+
+    Stack[++top] = x;
+    return true;
+}
+
+// Lay phan tu khoi Stack
+int Pop() {
+    if (top < 0)
+        return 0;
+
+    return Stack[top--];
+}
+
+// In tung dong cua bang
+void inDong(string token, string hanhDong) {
+    buoc++;
+
+    cout << left
+         << setw(9) << buoc
+         << setw(13) << token
+         << setw(48) << hanhDong
+         << hienThiStack() << endl;
+}
+
+// Chuong trinh dinh gia hau to
+void dinhGia(string bieuThuc) {
+
+    top = -1;
+    buoc = 0;
+
+    stringstream ss(bieuThuc);
+    string token;
+
+    int a, b, x;
+    long long kq;
+
+    cout << "\n========== QUA TRINH DINH GIA ==========\n";
+
+    cout << "Bieu thuc hau to: "
+         << bieuThuc << endl;
+
+    cout << "\n";
+
+    cout << left
+         << setw(9) << "Buoc"
+         << setw(13) << "Token"
+         << setw(48) << "Hanh dong"
+         << "Stack" << endl;
+
+    cout << string(100, '-') << endl;
+
+    // Duyet tung token
+    while (ss >> token) {
+
+        // Neu la so nguyen
+        if (laSoNguyen(token, x)) {
+
+            if (!Push(x)) {
+                cout << "\nLOI: Stack da day!\n";
+                return;
+            }
+
+            inDong(token, "So nguyen -> Push vao Stack");
+        }
+
+        // Neu la toan tu
+        else if (laToanTu(token)) {
+
+            // Kiem tra Stack co du 2 toan hang
+            if (top < 1) {
+                cout << "\nLOI: Khong du toan hang!\n";
+                return;
+            }
+
+            // Lay toan hang thu hai truoc
+            b = Pop();
+
+            // Lay toan hang thu nhat sau
+            a = Pop();
+
+            // Tinh toan
+            if (token == "+") {
+                kq = (long long)a + b;
+            }
+
+            else if (token == "-") {
+                kq = (long long)a - b;
+            }
+
+            else if (token == "*") {
+                kq = (long long)a * b;
+            }
+
+            else if (token == "/") {
+
+                if (b == 0) {
+                    cout << "\nLOI: Khong the chia cho 0!\n";
+                    return;
+                }
+
+                if (a == INT_MIN && b == -1) {
+                    cout << "\nLOI: Tran so nguyen!\n";
+                    return;
+                }
+
+                kq = a / b;
+            }
+
+            else if (token == "%") {
+
+                if (b == 0) {
+                    cout << "\nLOI: Khong the chia cho 0!\n";
+                    return;
+                }
+
+                if (a == INT_MIN && b == -1) {
+                    kq = 0;
+                }
+                else {
+                    kq = a % b;
+                }
+            }
+
+            // Kiem tra tran so
+            if (kq > INT_MAX || kq < INT_MIN) {
+                cout << "\nLOI: Ket qua vuot gioi han int!\n";
+                return;
+            }
+
+            x = (int)kq;
+
+            // Tao noi dung hanh dong
+            string hd = "Pop ";
+            hd += chuyenSo(a);
+            hd += " va ";
+            hd += chuyenSo(b);
+            hd += " -> ";
+            hd += chuyenSo(a);
+            hd += " ";
+            hd += token;
+            hd += " ";
+            hd += chuyenSo(b);
+            hd += " = ";
+            hd += chuyenSo(x);
+            hd += " -> Push ket qua";
+
+            // Dua ket qua vao Stack
+            Push(x);
+
+            inDong(token, hd);
+        }
+
+        else {
+            cout << "\nLOI: Token khong hop le: "
+                 << token << endl;
+            return;
+        }
+    }
+
+    cout << string(100, '=') << endl;
+
+    // Kiem tra ket qua cuoi cung
+    if (top != 0) {
+        cout << "\nLOI: Bieu thuc hau to khong hop le!\n";
+        cout << "Stack phai con dung 1 gia tri.\n";
+        return;
+    }
+
+    cout << "\n========== KET QUA ==========\n";
+
+    cout << "BIEU THUC HAU TO : "
+         << bieuThuc << endl;
+
+    cout << "GIA TRI BIEU THUC: "
+         << Stack[top] << endl;
+
+    cout << "STACK CUOI CUNG  : "
+         << hienThiStack() << endl;
+
+    cout << "=============================\n";
+}
+
+int main() {
+
+    string bieuThuc;
+
+    cout << "NHAP BIEU THUC HAU TO: ";
+
+    getline(cin, bieuThuc);
+
+    dinhGia(bieuThuc);
+
+    cout << "\n";
+
+    system("pause");
+
+    return 0;
+}
+
