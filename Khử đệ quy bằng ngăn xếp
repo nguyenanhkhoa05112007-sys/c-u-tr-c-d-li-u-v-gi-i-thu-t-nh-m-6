@@ -1,0 +1,67 @@
+#include <iostream>
+using namespace std;
+
+struct Lenh {
+    int n;
+    char nguon, trungGian, dich;
+    int pha; // 0: goi de quy trai | 1: chuyen dia n | 2: goi de quy phai
+};
+
+Lenh nganXep[100];
+int dinh = -1;
+int doSauMax = 0;
+long long dem = 0;
+
+void dayVaoNganXep(int n, char nguon, char trungGian, char dich) {
+    dinh++;
+    nganXep[dinh] = {n, nguon, trungGian, dich, 0};
+
+    if (dinh + 1 > doSauMax) {
+        doSauMax = dinh + 1;
+    }
+}
+
+int main() {
+    int n;
+    cin >> n;
+
+    if (n < 0 || n > 20) {
+        cout << "Du lieu khong hop le (0 <= n <= 20)\n";
+        return 0;
+    }
+
+    dayVaoNganXep(n, 'A', 'B', 'C');
+
+    while (dinh >= 0) {
+        Lenh &hienTai = nganXep[dinh];
+
+        // Dieu kien dung: khong con dia de chuyen -> lay khoi ngan xep
+        if (hienTai.n == 0) {
+            dinh--;
+            continue;
+        }
+
+        if (hienTai.pha == 0) {
+            // Pha 1: Chuyen n-1 dia sang coc trung gian
+            hienTai.pha = 1;
+            dayVaoNganXep(hienTai.n - 1, hienTai.nguon, hienTai.dich, hienTai.trungGian);
+        } 
+        else if (hienTai.pha == 1) {
+            // Pha 2: Chuyen dia n sang coc dich, sau do chuyen n-1 dia de len
+            dem++;
+            cout << "Buoc " << dem << ": chuyen dia " << hienTai.n
+                 << " tu " << hienTai.nguon << " sang " << hienTai.dich << "\n";
+
+            hienTai.pha = 2;
+            dayVaoNganXep(hienTai.n - 1, hienTai.trungGian, hienTai.nguon, hienTai.dich);
+        } 
+        else {
+            // Pha 3: Da xu ly xong ca 3 buoc -> xoa khung khoi ngan xep
+            dinh--;
+        }
+    }
+
+    cout << "Tong so buoc: " << dem << "\n";
+    cout << "Do sau ngan xep lon nhat: " << doSauMax << "\n";
+    return 0;
+}
